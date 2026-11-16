@@ -45,10 +45,26 @@ n = dict(
     ger_th=codigo("firmware/teste_hardware_gerado/teste_hardware_gerado.ino", "//"),
     manual_th=codigo("firmware/teste_hardware.ino", "//"), testes=98, **por_fase)
 n["r_nfc"] = f"{n['ger_nfc'] / n['tupa_nfc']:.1f}".replace(".", ",")
+met = json.loads((RAIZ / "docs/metricas.json").read_text(encoding="utf-8"))
+mn, mth = met["controle_nfc"], met["teste_hardware"]
+assert (mn["tupa"]["linhas_codigo"], mn["gerado"]["linhas_codigo"], mth["tupa"]["linhas_codigo"],
+        mth["manual"]["linhas_codigo"]) == (n["tupa_nfc"], n["ger_nfc"], n["tupa_th"], n["manual_th"]), "docs/metricas.json diverge"
+n["m"] = mth
+n["r_nfc_int"] = round(mn["derivados"]["razao_gerado_tupa"])
+n["pct_nfc"] = round(mn["derivados"]["pct_compilador"] * 100)
+dv = mth["derivados"]
+
+
+def vir(x):
+    return f"{x:.1f}".replace(".", ",")
+
+
+n["x_lin"], n["x_tok"], n["x_car"] = vir(dv["reducao_linhas_x"]), vir(dv["reducao_tokens_x"]), vir(dv["reducao_caracteres_x"])
+n["p_car"] = round(dv["reducao_caracteres_pct"] * 100)
 n["r_th"] = f"{n['ger_th'] / n['tupa_th']:.1f}".replace(".", ",")
 
 esperado = dict(tokens=44, nos=17, erros=40, L=1, S=13, E=21, G=5, tupa_nfc=12, ger_nfc=100, tupa_th=23, ger_th=112,
-                manual_th=51, r_nfc="8,3", r_th="4,9")
+                manual_th=51, r_nfc="8,3", r_th="4,9", r_nfc_int=8, pct_nfc=88, x_lin="2,2", x_tok="4,2", x_car="3,7", p_car=73)
 real = dict(n, tokens=tokens, nos=nos, erros=len(cat))
 dif = {k: (v, real[k]) for k, v in esperado.items() if real[k] != v}
 assert not dif, f"números divergem do repositório (esperado, real): {dif}"
@@ -69,7 +85,7 @@ qr = re.sub(r'width="[^"]*" height="[^"]*"', 'style="width:100%;height:100%;disp
 
 # ----------------------------------------------------------- slides
 S = slides.montar(n)
-assert len(S) == 14
+assert len(S) == 15
 partes = []
 total = 0
 for i, s in enumerate(S, 1):
@@ -108,11 +124,11 @@ for s in S:
     quem_t[s["quem"]] = quem_t.get(s["quem"], 0) + s["tempo"]
 slides_de = {q: [i for i, s in enumerate(S, 1) if s["quem"] == q] for q in quem_t}
 titulos = ["Capa", "Problema", "Lacuna", "A linguagem", "Arquitetura", "Léxico", "Sintático", "Semântico",
-           "Tabela de erros", "Geração de código", "Métricas e compilação", "Playground", "Hardware e demo", "Conclusão"]
+           "Tabela de erros", "Geração de código", "Impacto: 8x", "Contra o C++ manual", "Playground", "Hardware e demo", "Conclusão"]
 
 linhas = ["| # | Slide | Quem | Tempo | Fala |", "|---|---|---|---|---|"]
 for i, s in enumerate(S, 1):
-    t = mmss(s["tempo"]) if i != 13 else mmss(s["tempo"]) + " + demo 3:00"
+    t = mmss(s["tempo"]) if i != 14 else mmss(s["tempo"]) + " + demo 3:00"
     linhas.append(f"| {i} | {titulos[i - 1]} | {s['quem']} | {t} | {s['fala']} |")
 tabela = "\n".join(linhas)
 div = "\n".join(f"| {q} | {', '.join(map(str, slides_de[q]))} | {mmss(quem_t[q])} |" for q in
@@ -122,7 +138,7 @@ roteiro = f"""# Roteiro da apresentação final do Tupã (P16)
 
 Banca de Linguagens Formais e Compiladores, IBMEC. Deck em `apresentacao/index.html` (setas navegam, **N** mostra as notas, **F** tela cheia) e versão impressa em `apresentacao.pdf`. Este arquivo é gerado por `python apresentacao/build.py`; as mesmas falas aparecem nas notas dos slides.
 
-**Tempo:** 10:00 de fala em 14 slides, mais 3:00 de demonstração ao vivo no slide 13.
+**Tempo:** 10:00 de fala em 15 slides, mais 3:00 de demonstração ao vivo no slide 14.
 **Equipe:** Michel Lutegar (Michel), André Costa (André), Felipe Dutrain (Felipe), Guilherme Lopes (Guilherme). **Orientador:** Prof. William Barbosa.
 
 ## Fala por slide
@@ -135,7 +151,7 @@ Banca de Linguagens Formais e Compiladores, IBMEC. Deck em `apresentacao/index.h
 |---|---|---|
 {div}
 
-Total: {mmss(total)}, mais a demonstração. Na demo: André abre o site, compila e baixa o `.ino`; Guilherme grava e mexe na placa; Felipe lê o Monitor Serial; Michel narra e faz a ponte com a banca. Cada um fala cerca de 2:30 e participa da demo.
+Total: {mmss(total)}, mais a demonstração. Na demo: André abre o site, compila e baixa o `.ino`; Guilherme grava e mexe na placa; Felipe lê o Monitor Serial; Michel narra e faz a ponte com a banca. Cada um fala entre 2:15 e 3:00 (Guilherme, com os dois slides de métricas, é quem mais fala) e participa da demo.
 
 ## Demonstração (3 min)
 
@@ -153,7 +169,7 @@ Total: {mmss(total)}, mais a demonstração. Na demo: André abre o site, compil
 - **Vídeo tutorial:** deixar o vídeo (roteiro em `roteiro-video-tutorial.md.pdf`, na raiz do repositório) baixado no computador, fora do navegador, e abrir se a placa ou a USB falhar. O arquivo de vídeo não está no repositório: conferir que está na máquina da apresentação.
 - **Playground:** se a placa falhar mas houver internet, compilar `controle_nfc` em tupa.mlutegar.com ao vivo e mostrar as abas Tokens, AST, Erros (provocar `led.roxo()` e ler o `[E19]`) e C++. Isso cobre as quatro fases sem hardware.
 - **Sem internet:** usar `python -m compilador build examples/controle_nfc.tupa` no terminal e abrir `firmware/controle_nfc_gerado/controle_nfc_gerado.ino`, já versionado; mostrar as fotos do protótipo e o Serial da bancada em `artigo/figuras/`.
-- **Decisão:** se em 30 s a gravação não funcionar, passar ao vídeo sem pedir desculpas e voltar ao slide 14.
+- **Decisão:** se em 30 s a gravação não funcionar, passar ao vídeo sem pedir desculpas e voltar ao slide 15.
 
 ## Antes da banca
 
@@ -188,9 +204,12 @@ Para o programa ficar portátil e legível: `ao botao(1)` não diz em que GPIO o
 **8. O código gerado já foi testado na placa?**
 Compila de verdade com arduino-cli 1.5.1 e core esp32 3.3.12 (4 sketches, sem erro nem aviso), e o hardware e a pinagem foram validados em bancada com o `teste_hardware.ino` manual em 26/10/2026. Em 09/11/2026 o `controle_nfc` gerado foi gravado e executado no ESP32-WROVER-DEV: inicialização do RC522 (`0xB2 -> OK`), botão com debounce, espera de 3 s, lógica de negação e LED vermelho funcionaram. A leitura de cartões com o código gerado não foi verificada, porque o módulo RC522 não detectou cartões nesse dia (nem com o firmware manual); a leitura de UIDs foi validada na bancada de 26/10/2026. Próximo passo: substituir ou ressoldar o módulo.
 
+**9. O 8x não é injusto?**
+Não, desde que se leia certo. O 8x (8,3: 12 linhas de Tupã viram 100 de C++) compara o Tupã com o código gerado, que inclui debounce, timeout e checagens que ninguém precisaria digitar; é o trabalho que o compilador faz, não um ganho sobre um programador. Contra o C++ escrito à mão, o ganho é {n['x_lin']}x menos linhas, {n['x_tok']}x menos tokens e {n['x_car']}x menos caracteres no teste de hardware, e o usuário não escreve nenhuma configuração de hardware (0 linhas contra 15). Além disso, o manual nem tem debounce nem timeout. E, como o artigo diz, isso mede esforço de escrita, não facilidade de aprender.
+
 ## Fontes dos números
 
-44 tokens e regex mestre (`compilador/lexer.py`, `docs/tabela-de-tokens.md`); 17 nós de AST (`compilador/ast_nodes.py`); 40 códigos de erro (`docs/tabela-de-erros.md`); 98 testes (`pytest`); linhas e razões (`artigo/main.tex`, tabela de comparação, recontadas por `build.py`); flash e RAM (`docs/compilacao.md`); hardware e custo (`artigo/main.tex`).
+44 tokens e regex mestre (`compilador/lexer.py`, `docs/tabela-de-tokens.md`); 17 nós de AST (`compilador/ast_nodes.py`); 40 códigos de erro (`docs/tabela-de-erros.md`); 98 testes (`pytest`); linhas, tokens, caracteres, razões e tempos (`docs/metricas.md`, gerado por `tools/metricas.py`; `build.py` confere com o repositório); flash e RAM (`docs/compilacao.md`); hardware e custo (`artigo/main.tex`).
 """
 (AQUI / "roteiro.md").write_text(roteiro, encoding="utf-8")
 print("roteiro.md ok")

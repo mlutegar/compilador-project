@@ -1,0 +1,118 @@
+{
+  "controle_nfc": {
+    "tupa": {
+      "linhas_totais": 17,
+      "linhas_codigo": 12,
+      "tokens": 52,
+      "caracteres": 147,
+      "config_hw": 0,
+      "conceitos": {
+        "pino": false,
+        "modo de entrada / pull-up": false,
+        "SPI": false,
+        "debounce": false,
+        "timeout": false,
+        "protocolo RC522": false,
+        "setup/loop": false
+      }
+    },
+    "gerado": {
+      "linhas_totais": 126,
+      "linhas_codigo": 100,
+      "tokens": 744,
+      "caracteres": 2468,
+      "config_hw": 15,
+      "conceitos": {
+        "pino": true,
+        "modo de entrada / pull-up": true,
+        "SPI": true,
+        "debounce": true,
+        "timeout": true,
+        "protocolo RC522": true,
+        "setup/loop": true
+      }
+    },
+    "tempo_tupa": {
+      "media_s": 0.11553567998344079,
+      "dp_s": 0.004094254698798991,
+      "execucoes": 5
+    },
+    "tempo_arduino": {
+      "media_s": 28.576899166684598,
+      "execucoes": 3
+    },
+    "derivados": {
+      "razao_gerado_tupa": 8.333333333333334,
+      "pct_compilador": 0.88
+    }
+  },
+  "teste_hardware": {
+    "tupa": {
+      "linhas_totais": 33,
+      "linhas_codigo": 23,
+      "tokens": 96,
+      "caracteres": 357,
+      "config_hw": 0,
+      "conceitos": {
+        "pino": false,
+        "modo de entrada / pull-up": false,
+        "SPI": false,
+        "debounce": false,
+        "timeout": false,
+        "protocolo RC522": false,
+        "setup/loop": false
+      }
+    },
+    "gerado": {
+      "linhas_totais": 139,
+      "linhas_codigo": 112,
+      "tokens": 789,
+      "caracteres": 2701,
+      "config_hw": 16,
+      "conceitos": {
+        "pino": true,
+        "modo de entrada / pull-up": true,
+        "SPI": true,
+        "debounce": true,
+        "timeout": false,
+        "protocolo RC522": true,
+        "setup/loop": true
+      }
+    },
+    "manual": {
+      "linhas_totais": 67,
+      "linhas_codigo": 51,
+      "tokens": 402,
+      "caracteres": 1318,
+      "config_hw": 15,
+      "conceitos": {
+        "pino": true,
+        "modo de entrada / pull-up": true,
+        "SPI": true,
+        "debounce": false,
+        "timeout": false,
+        "protocolo RC522": true,
+        "setup/loop": true
+      }
+    },
+    "tempo_tupa": {
+      "media_s": 0.12043019997654483,
+      "dp_s": 0.014388111650488969,
+      "execucoes": 5
+    },
+    "tempo_arduino": {
+      "media_s": 25.833801799997065,
+      "execucoes": 3
+    },
+    "derivados": {
+      "razao_gerado_tupa": 4.869565217391305,
+      "pct_compilador": 0.7946428571428572,
+      "reducao_linhas_x": 2.217391304347826,
+      "reducao_tokens_x": 4.1875,
+      "reducao_caracteres_x": 3.6918767507002803,
+      "reducao_linhas_pct": 0.5490196078431373,
+      "reducao_tokens_pct": 0.7611940298507462,
+      "reducao_caracteres_pct": 0.7291350531107739
+    }
+  }
+}

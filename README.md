@@ -89,6 +89,13 @@ Métricas reais, medidas na compilação:
 | `controle_nfc` | 12 | 100 | 8,3x |
 | `teste_hardware` | 23 | 112 | 4,9x |
 
+**Métricas do Tupã** (método e números completos em [`docs/metricas.md`](docs/metricas.md), gerados por `python -m tools.metricas`):
+
+- Cada linha de Tupã gera **8,3 linhas de C++** no `controle_nfc` (**88%** do código é escrito pelo compilador). É o trabalho que o compilador faz, não um ganho sobre um programador.
+- Contra o **C++ escrito à mão** (`teste_hardware`): **2,2x menos linhas**, **4,2x menos tokens**, **3,7x menos caracteres** (73% menos) e **0 linhas de configuração de hardware** (o manual tem 15).
+- `tupa build` leva cerca de 0,12 s; o `arduino-cli compile` do C++ gerado, cerca de 26 a 29 s.
+- Isso mede esforço de escrita, não facilidade de aprender.
+
 ## Como funciona
 
 ```mermaid

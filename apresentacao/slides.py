@@ -182,6 +182,10 @@ def montar(n):
     <div style="font-size:21px;color:var(--corpo);margin-top:56px;line-height:1.6">Michel Lutegar · André Costa<br>Felipe Dutrain · Guilherme Lopes</div>
     <div style="font-size:19px;color:var(--corpo);margin-top:10px">Orientador: Prof. William Barbosa</div>
     <div style="font-size:15px;color:var(--cinza);margin-top:16px;letter-spacing:.1em;text-transform:uppercase">Linguagens Formais e Compiladores · IBMEC</div>
+  </div>
+  <div style="position:absolute;right:96px;top:548px;width:430px;text-align:center">
+    <span style="display:inline-block;font-family:var(--mono);font-size:22px;font-weight:700;color:var(--laranja);border:2px solid var(--laranja);border-radius:999px;padding:6px 22px">8x</span>
+    <span style="font-size:15px;color:var(--cinza);margin-left:10px">linhas de C++ por linha de Tupã</span>
   </div>''', "Michel", 25,
           "Boa tarde, banca. Somos Michel, André, Felipe e Guilherme. O Tupã é uma linguagem em português que um compilador "
           "nosso transforma em firmware para ESP32. Em dez minutos, percorremos as quatro fases do compilador e terminamos "
@@ -198,7 +202,7 @@ def montar(n):
   <div class="grid" style="grid-template-columns:.8fr 1.2fr;margin-top:22px">
     {painel("firmware/teste_hardware.ino", f"{n['manual_th']} linhas", pre("cpp", ino, "font-size:14.5px;line-height:1.5"))}
     {painel("examples/teste_hardware.tupa", f"{n['tupa_th']} linhas", pre("tupa", tup, "font-size:14px;line-height:1.45"))}
-  </div>''', "Michel", 55,
+  </div>''', "Michel", 50,
           f"À esquerda, o teste de hardware que provou a nossa bancada, escrito à mão em C++: {n['manual_th']} linhas de código. "
           "Para ler um botão, um sensor e um cartão, o estudante precisa saber número de pino, modo de entrada, SPI e o "
           f"protocolo do leitor RC522. À direita, o mesmo teste em Tupã, {n['tupa_th']} linhas, com eventos em português. "
@@ -237,7 +241,7 @@ def montar(n):
       <tr><td style="font-family:var(--mono)" class="laranja">ao cartao</td><td style="font-family:var(--sans)">cartão lido</td></tr></table>
       <div class="card t" style="margin-top:22px;padding:16px 20px"><p style="font-size:20px;color:var(--branco)">Pinos e UIDs ficam em <span class="laranja" style="font-family:var(--mono)">esp32_wrover.json</span>.</p></div>
     </div>
-  </div>''', "André", 55,
+  </div>''', "André", 50,
           "Três princípios: texto legível em português, programa organizado por eventos e nenhum número de pino no código, "
           "porque o pino mora no arquivo da placa. São quatro eventos: ao iniciar vira o setup; ao botao dispara uma vez por "
           "aperto, com debounce; ao obstaculo, quando o sensor infravermelho passa de livre para bloqueado; ao cartao, quando um "
@@ -276,7 +280,7 @@ def montar(n):
       </div>
     </div>
     {painel("cartao = nfc.ler();", "tokenização real", tabela_tokens())}
-  </div>''', "André", 50,
+  </div>''', "André", 45,
           "O lexer é uma regex mestre: um grupo nomeado por token, unidos por barra vertical. A ordem importa: operadores de "
           "dois caracteres vêm antes dos de um, senão o igual-igual seria lido como dois iguais. São 44 tipos de token: 18 "
           "palavras reservadas, identificador, 3 literais, 14 operadores, 7 delimitadores e o fim de arquivo. Espaço e comentário "
@@ -298,7 +302,7 @@ def montar(n):
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:20px;margin-top:10px">
     {painel("EBNF resumida", "docs/linguagem.md", pre("ebnf", ebnf1, "font-size:13px;line-height:1.5;padding:8px 14px"))}
     {painel("precedência", "uma função por regra", pre("ebnf", ebnf2, "font-size:13px;line-height:1.5;padding:8px 14px"))}
-  </div>''', "Felipe", 55,
+  </div>''', "Felipe", 50,
           "O parser é descendente recursivo, com um token de lookahead e uma função por regra da gramática. A precedência dos "
           "operadores está na cadeia de regras: ou, e, igualdade, comparação, soma, multiplicação, unário e posfixo; repetições "
           "viram laços. A AST tem 17 tipos de nó. A árvore é a do controle_nfc: uma declaração, o evento do botão com a atribuição "
@@ -378,7 +382,7 @@ compilacao interrompida: 1 erro</pre></div>
       </div>
     </div>
     {painel("controle_nfc.ino, gerado", "ao botao(1) no loop()", pre("cpp", gen, "font-size:15px;line-height:1.5"))}
-  </div>''', "Guilherme", 60,
+  </div>''', "Guilherme", 50,
           "O gerador percorre a AST e produz um .ino pronto para o arduino-cli. Pinagem, SPI, FQBN, biblioteca e a lista de UIDs "
           "autorizados vêm do arquivo da placa: trocar de placa é trocar o JSON. O ao iniciar vira o corpo do setup; os outros "
           "eventos viram blocos no loop. O botão tem debounce de 50 milissegundos por millis, sem delay, e dispara só na borda de "
@@ -386,29 +390,68 @@ compilacao interrompida: 1 erro</pre></div>
           "comentário com arquivo e linha liga cada bloco ao .tupa. O trecho à direita é recorte do arquivo gerado de verdade. "
           "A lista de UIDs ficou na placa e não na linguagem porque pedia menos mudança: nenhum token, regra ou nó novo.")
 
-    # 11 métricas
-    slide(f'''
-  <div class="kicker">Métricas e compilação</div>
-  <h2>Menos código; compila com arduino-cli.</h2>
-  <div class="grid" style="grid-template-columns:1.35fr 1fr;gap:30px;margin-top:22px">
+    # 11 impacto
+    m = n["m"]
+    slide(f"""
+  <div class="kicker">Impacto</div>
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:40px;margin-top:40px;align-items:center">
     <div>
-      <table class="gd"><tr><th>linhas de código</th><th>Tupã</th><th>C++ gerado</th><th>razão</th><th>manual</th></tr>
-      <tr><td>controle_nfc</td><td>{n['tupa_nfc']}</td><td>{n['ger_nfc']}</td><td style="color:var(--verde);font-weight:700">{n['r_nfc']}x</td><td class="cinza">·</td></tr>
-      <tr><td>teste_hardware</td><td>{n['tupa_th']}</td><td>{n['ger_th']}</td><td style="color:var(--verde);font-weight:700">{n['r_th']}x</td><td>{n['manual_th']}</td></tr></table>
-      <p class="rot" style="margin-top:12px">Sem linhas vazias nem comentários.</p>
+      <div style="font-size:300px;font-weight:800;line-height:.9;color:var(--laranja);letter-spacing:-.03em">{n['r_nfc_int']}x</div>
+      <div style="font-size:34px;font-weight:600;color:var(--branco);margin-top:14px;line-height:1.25">cada linha de Tupã vira {n['r_nfc_int']} linhas de C++</div>
     </div>
-    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
-      <div class="card"><div class="num" style="font-size:56px">293<small>KB</small></div><div class="rot">flash · 22%</div></div>
-      <div class="card"><div class="num" style="font-size:56px">22<small>KB</small></div><div class="rot">RAM · 6%</div></div>
-      <div class="card" style="grid-column:span 2"><div class="num" style="font-size:56px">{n['testes']}<small>testes passando</small></div></div>
+    <div>
+      <div class="card t" style="padding:30px 28px">
+        <div class="num" style="font-size:110px;color:var(--laranja)">{n['pct_nfc']}%</div>
+        <div style="font-size:30px;color:var(--branco);margin-top:10px;line-height:1.25">do código escrito pelo compilador</div>
+      </div>
+      <p class="rot" style="margin-top:20px;font-size:17px;line-height:1.45">controle_nfc: {n['tupa_nfc']} linhas de Tupã geram {n['ger_nfc']} de C++ ({n['r_nfc']}x). É o trabalho que o compilador faz, não uma comparação com um programador.</p>
     </div>
-  </div>''', "Guilherme", 45,
-          "Linhas de código sem brancos nem comentários. O controle_nfc: 12 linhas de Tupã viram 100 de C++, razão de 8,3. O teste "
-          "de hardware: 23 viram 112, razão de 4,9, contra 51 do manual. O gerado é maior que o manual porque inclui debounce, "
-          "verificação do RC522, conferência de UIDs e logs, e nada disso o usuário precisa escrever. Compilado com arduino-cli 1.5.1, "
-          "core esp32 3.3.12: cerca de 293 KB de flash, 22 por cento, e 22 KB de RAM, 6 por cento, praticamente iguais ao manual "
-          "(291 KB). A suíte tem 98 testes passando, um por código de erro. Cuidado ao falar: a razão mede digitação poupada, "
-          "não facilidade de aprender; isso está no artigo, na seção de limitações.")
+  </div>""", "Guilherme", 30,
+          f"Este é o número de impacto. No controle de acesso, {n['tupa_nfc']} linhas de Tupã geram {n['ger_nfc']} linhas de C++, razão de {n['r_nfc']}, "
+          f"quase 8x; em outras palavras, {n['pct_nfc']} por cento do código final é escrito pelo compilador. Cuidado ao falar: isto é o trabalho que o "
+          "compilador faz, e não quanto um programador economizaria. A comparação justa com um programador vem no próximo slide, contra o C++ escrito à mão.")
+
+    # 12 contra o manual
+    mt, mm = m["tupa"], m["manual"]
+
+    def barra(rot, vt, vm):
+        pt = round(100 * vt / vm)
+        return (f'<div style="margin-bottom:22px"><div style="font-size:19px;color:var(--branco);margin-bottom:6px">{rot}</div>'
+                f'<div style="display:flex;align-items:center;gap:12px;margin-bottom:5px"><div style="width:{pt * 3.6:.0f}px;height:26px;background:var(--laranja);border-radius:4px"></div>'
+                f'<span style="font-family:var(--mono);font-size:17px;color:var(--laranja)">Tupã {vt:,}</span></div>'
+                f'<div style="display:flex;align-items:center;gap:12px"><div style="width:360px;height:26px;background:#3a424d;border-radius:4px"></div>'
+                f'<span style="font-family:var(--mono);font-size:17px;color:var(--cinza)">manual {vm:,}</span></div></div>').replace(",", ".")
+
+    conc = "".join(
+        f'<tr><td style="font-size:18px;padding:7px 12px">{c}</td>'
+        f'<td style="font-size:18px;padding:7px 12px;color:var(--verde)">não precisa</td>'
+        f'<td style="font-size:18px;padding:7px 12px" class="{"" if mm["conceitos"][k] else "cinza"}">{"sim" if mm["conceitos"][k] else "nem tem"}</td></tr>'
+        for k, c in [("pino", "pino"), ("modo de entrada / pull-up", "modo de entrada, pull-up"), ("SPI", "SPI"),
+                     ("debounce", "debounce"), ("timeout", "timeout"), ("protocolo RC522", "protocolo RC522"),
+                     ("setup/loop", "setup e loop")])
+    slide(f"""
+  <div class="kicker">teste_hardware</div>
+  <h2>Contra o C++ manual.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:34px;margin-top:20px">
+    <div>
+      {barra("linhas de código", mt["linhas_codigo"], mm["linhas_codigo"])}
+      {barra("tokens", mt["tokens"], mm["tokens"])}
+      {barra("caracteres digitados", mt["caracteres"], mm["caracteres"])}
+    </div>
+    <div>
+      <div class="card t" style="display:flex;align-items:center;gap:20px;padding:14px 22px;margin-bottom:14px">
+        <div class="num" style="font-size:72px;color:var(--laranja)">0</div>
+        <div style="font-size:23px;color:var(--branco);line-height:1.25">linhas de configuração de hardware<br><span class="cinza" style="font-size:17px">manual: {mm["config_hw"]}</span></div>
+      </div>
+      <table class="gd"><tr><th>conceito</th><th>Tupã</th><th>C++ manual</th></tr>{conc}</table>
+    </div>
+  </div>
+  <div style="font-family:var(--mono);font-size:14px;color:var(--cinza);margin-top:10px">flash +2 KB vs manual · {n['testes']} testes passando</div>""", "Guilherme", 40,
+          f"Contra o C++ escrito à mão, que é a comparação justa para o esforço do usuário. No teste de hardware, o Tupã tem {mt['linhas_codigo']} linhas contra {mm['linhas_codigo']}: "
+          f"{n['x_lin']}x menos linhas; {mt['tokens']} tokens contra {mm['tokens']}: {n['x_tok']}x menos; e {mt['caracteres']} caracteres contra {mm['caracteres']}: "
+          f"{n['x_car']}x menos, ou {n['p_car']} por cento a menos. E o usuário escreve zero linhas de configuração de hardware, contra {mm['config_hw']} no manual. "
+          "À direita, o que o aluno não precisa saber: pino, modo de entrada, SPI e o protocolo do RC522. Honestidade: o manual nem tem debounce nem timeout, "
+          "que o gerado tem; por isso o gerado é maior que o manual. No canto, flash cerca de 2 KB acima do manual e os 98 testes passando.")
 
     # 12 playground
     slide(f'''
@@ -469,7 +512,7 @@ compilacao interrompida: 1 erro</pre></div>
   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:34px">
     <div style="font-family:var(--mono);font-size:17px;line-height:1.7;color:var(--cinza)">Licença MIT · repositório público<br>github.com/mlutegar/compilador-project</div>
     <div style="font-size:64px;font-weight:800;color:var(--laranja);letter-spacing:-.01em">Perguntas?</div>
-  </div>''', "Michel", 35,
+  </div>''', "Michel", 40,
           "Entregamos uma linguagem com 44 tokens, lexer por regex mestre, parser descendente recursivo, AST de 17 tipos, 40 códigos de "
           "erro, gerador para ESP32, 98 testes, site no ar e um protótipo de cerca de 120 reais. Limitações, ditas com franqueza: "
           "só a ESP32-WROVER-DEV; o compilador reporta um erro por vez; o ir é só sensor de obstáculo; não há atualização OTA; não "

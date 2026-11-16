@@ -247,6 +247,8 @@ function Metricas({ m }) {
         <div><label>Tupã</label><i style={{ width: `${(m.tupa_codigo / maior) * 100}%`, background: "var(--laranja)" }} /><span>{m.tupa_codigo}</span></div>
         <div><label>C++</label><i style={{ width: `${(m.cpp_codigo / maior) * 100}%`, background: "var(--verde)" }} /><span>{m.cpp_codigo}</span></div>
       </div>
+      <p className="frase"><b>Cada linha de Tupã gera {m.razao_codigo} linhas de C++.</b> {Math.round((1 - m.tupa_codigo / m.cpp_codigo) * 100)}% escrito pelo compilador.</p>
+      <p className="dica">Isso é o trabalho que o compilador faz; contra o C++ escrito à mão, o ganho é menor (veja docs/metricas.md).</p>
       <p className="dica">Linhas de código = não vazias e sem comentário puro. Valores reais deste programa, medidos na compilação.</p>
     </div>
   );

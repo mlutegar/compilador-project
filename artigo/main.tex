@@ -13,6 +13,8 @@
 \usepackage{listings}
 \usepackage{booktabs}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \usetikzlibrary{arrows.meta,positioning,trees}
 \usepackage{url}
 
@@ -97,10 +99,11 @@ fases clássicas de compilação, análise léxica, análise sintática, anális
 semântica e geração de código, e produz um programa Arduino em C++ destinado à compilação e à gravação na
 placa pela Arduino CLI, etapa que ainda é manual. A análise semântica
 verifica o uso correto dos módulos de hardware antes da gravação e emite
-mensagens de erro didáticas em português. Em um exemplo de controle de acesso
-por cartão NFC, um programa de 12 linhas de código em Tupã gera 100 linhas de
-código C++, cerca de 8,3 vezes mais, sem que o usuário precise escrever inclusões de bibliotecas,
-definições de pinos ou as funções de configuração e laço principal. Os
+mensagens de erro didáticas em português. Cada linha de Tupã gera 8,3 linhas de C++ no exemplo de controle de acesso
+por cartão NFC, trabalho que passa a ser do compilador (88\% do código
+final); contra o C++ escrito à mão, o programa equivalente do teste de
+hardware tem 2,2 vezes menos linhas, 3,7 vezes menos caracteres e nenhuma
+linha de configuração de hardware. Os
 programas gerados compilam com a Arduino CLI. O código gerado para o controle
 de acesso foi gravado e executado em um ESP32-WROVER-DEV, e validou na placa a
 inicialização do leitor RC522, o botão com \textit{debounce}, a espera de três
@@ -927,19 +930,47 @@ dispositivo teste_hardware {
 }
 \end{lstlisting}
 
-A Tabela~\ref{tab:comparacao} compara os programas em Tupã com o C++ gerado e,
-para o teste de hardware, com o C++ que seria escrito à mão
-(\texttt{teste\_hardware.ino}, a referência). O controle de acesso passou de 12
-para 100 linhas de código, cerca de 8,3 vezes mais, e o teste de hardware de 23
-para 112, cerca de 4,9 vezes. O gerado tem cerca de 2,2 vezes as linhas do
-manual (112 contra 51), porque inclui \textit{debounce} por \texttt{millis()}
-com detecção de borda, espera de 3~s no NFC, encerramento do cartão, conferência
-da lista de UIDs e funções auxiliares de LED, que o firmware manual não tem.
-Nenhuma linha de configuração do hardware precisa ser escrita pelo usuário.
+\subsection{Métricas}\label{sec:metricas}
+Os números desta subseção vêm do \textit{script} \texttt{tools/metricas.py}
+do repositório, que gera \texttt{docs/metricas.md}. Comparam-se três artefatos:
+o programa em Tupã, o C++ que o compilador gera a partir dele e, para o teste
+de hardware, o C++ escrito à mão (\texttt{firmware/teste\_hardware.ino}). O
+esforço do usuário é sempre medido contra o C++ manual. A razão entre o gerado
+e o Tupã, por outro lado, mede o trabalho que o compilador faz, e não um ganho
+do usuário sobre um programador.
+
+\emph{Método de contagem.} \emph{Linhas de código} são as linhas não vazias
+que restam depois de remover comentários. Os \emph{\textit{tokens}} do Tupã são contados
+pelo analisador léxico do próprio compilador; os do C++ são contados por
+expressão regular (literais de texto, identificadores, números e operadores de
+um ou dois caracteres). \emph{Caracteres} são os digitados, sem comentários e
+sem espaços em branco. \emph{Configuração de hardware} são as linhas com
+\texttt{\#include}, \texttt{\#define}, \texttt{pinMode}, \texttt{SPI.begin},
+\texttt{PCD\_Init}, \texttt{Serial.begin} ou número de pino literal. Os
+\emph{conceitos} são os sete itens de uma lista (pino, modo de entrada e
+\textit{pull-up}, SPI, \textit{debounce}, \textit{timeout}, protocolo RC522 e
+\texttt{setup}/\texttt{loop}), verificados por expressão regular no código que
+o autor escreve.
+
+A Tabela~\ref{tab:comparacao} traz os resultados. No controle de acesso, cada
+linha de código em Tupã gera 8,3 linhas de C++ (12 contra 100), ou seja, 88\%
+do código final é escrito pelo compilador; no teste de hardware, a razão é 4,9
+(23 contra 112, 79,5\%). Contra o C++ manual, o teste de hardware em Tupã tem
+2,2 vezes menos linhas de código (23 contra 51, 55\% a menos), 4,2 vezes menos
+\textit{tokens} (96 contra 402, 76\% a menos) e 3,7 vezes menos caracteres
+(357 contra 1\,318, 73\% a menos). O Tupã tem zero linhas de configuração de
+hardware, contra 15 no manual, e exige zero dos sete conceitos, contra cinco no
+manual. O gerado tem cerca de 2,2 vezes as linhas do manual (112 contra 51),
+porque inclui \textit{debounce} por \texttt{millis()} com detecção de borda,
+espera de 3~s no NFC, encerramento do cartão, conferência da lista de UIDs e
+funções auxiliares de LED, que o firmware manual não tem. Por isso o manual
+não cobre \textit{debounce}, e nenhum dos dois cobre \textit{timeout} no teste de
+hardware.
 
 \begin{table}[htbp]
 \caption{Tupã versus C++ gerado e C++ manual}
 \begin{center}
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccccc}
 \toprule
@@ -949,22 +980,54 @@ Nenhuma linha de configuração do hardware precisa ser escrita pelo usuário.
 \midrule
 Linhas totais             & 17 & 126 & 33 & 139 & 67 \\
 Linhas de código          & 12 & 100 & 23 & 112 & 51 \\
-Inclusões de bibliotecas  & 0  & 2   & 0  & 2   & 2  \\
-Constantes (\texttt{\#define}) & 0 & 7 & 0 & 7 & 6 \\
-Razão C++/Tupã            & \multicolumn{2}{c}{8,3} & \multicolumn{3}{c}{4,9} \\
+\textit{Tokens}           & 52 & 744 & 96 & 789 & 402 \\
+Caracteres                & 147 & 2\,468 & 357 & 2\,701 & 1\,318 \\
+Linhas de config. de \textit{hardware} & 0 & 15 & 0 & 16 & 15 \\
+Conceitos exigidos (de 7) & 0 & 7 & 0 & 6 & 5 \\
+Razão C++/Tupã (linhas)   & \multicolumn{2}{c}{8,3} & \multicolumn{3}{c}{4,9} \\
 \bottomrule
 \end{tabular}
 \label{tab:comparacao}
 \end{center}
 \end{table}
 
-Linhas de código excluem linhas vazias e comentários. As duas inclusões são
-\texttt{SPI.h} e \texttt{MFRC522.h}. Nos arquivos gerados, as sete constantes
-são os pinos (cinco no \texttt{controle\_nfc}, seis no \texttt{teste\_hardware}),
-a janela de \textit{debounce} e, no \texttt{controle\_nfc}, o \textit{timeout} do NFC. No manual, as seis constantes são pinos. Há uma diferença
-conhecida de comportamento: o firmware manual mantém o LED vermelho aceso
-enquanto o botão está apertado, e o programa em Tupã o acende por 300~ms a cada
-aperto.
+A Fig.~\ref{fig:barras} compara o teste de hardware nas três medidas, com o
+C++ manual igual a 100\%. O Tupã fica entre 24\% e 45\% do manual, e o gerado,
+perto de 200\%.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=7pt, width=\columnwidth, height=5.2cm,
+  symbolic x coords={Linhas,Tokens,Caracteres},
+  xtick=data, ymin=0, ymax=260,
+  ylabel={\% do C++ manual}, ylabel style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+  legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=3},
+  enlarge x limits=0.25, nodes near coords,
+  every node near coord/.append style={font=\tiny},
+]
+\addplot coordinates {(Linhas,45) (Tokens,24) (Caracteres,27)};
+\addplot coordinates {(Linhas,100) (Tokens,100) (Caracteres,100)};
+\addplot coordinates {(Linhas,220) (Tokens,196) (Caracteres,205)};
+\legend{Tupã,Manual,Gerado}
+\end{axis}
+\end{tikzpicture}
+\caption{\texttt{teste\_hardware}: Tupã, C++ manual e C++ gerado, em
+porcentagem do manual (linhas de código, \textit{tokens} e caracteres).}
+\label{fig:barras}
+\end{figure}
+
+Há uma diferença conhecida de comportamento: o firmware manual mantém o LED
+vermelho aceso enquanto o botão está apertado, e o programa em Tupã o acende
+por 300~ms a cada aperto.
+
+\emph{Tempo de compilação.} Em cinco execuções, \texttt{tupa build} levou em
+média 0,12~s por programa, já contando a partida do Python. A compilação do
+C++ gerado com a Arduino CLI levou em média 29~s para o \texttt{controle\_nfc}
+e 26~s para o \texttt{teste\_hardware} (três execuções cada), de modo que o
+tempo do Tupã é desprezível diante dela.
 
 A Tabela~\ref{tab:memoria} traz o uso de memória medido pela Arduino CLI. O
 código gerado custa cerca de 2~KB de flash e 24 bytes de RAM a mais que o
@@ -1016,7 +1079,7 @@ Leitura de cartão com o código gerado & não verificada \\
 \end{center}
 \end{table}
 
-% TODO: tempo de compilação e de gravação na placa (medir com arduino-cli).
+% TODO: tempo de gravação na placa.
 % TODO: testes com usuários, se houver.
 
 \subsection{Validação do código gerado na placa}\label{sec:resultados-placa}
@@ -1045,7 +1108,7 @@ inicialização do leitor.
 % ===============================================================
 Os resultados indicam que a DSL cumpre o papel de esconder a configuração do
 hardware: o usuário escreve de 12 a 23 linhas, e o compilador devolve de 100 a
-112 linhas de C++ com \textit{debounce}, \textit{timeout}, encerramento do
+112 linhas de C++ (de 4,9 a 8,3 linhas por linha de Tupã) com \textit{debounce}, \textit{timeout}, encerramento do
 cartão e verificação do leitor, itens em que iniciantes costumam errar. O
 custo em memória é pequeno, e o catálogo de erros move para o tempo de
 compilação falhas que, em C++, só apareceriam na placa.
@@ -1079,8 +1142,11 @@ Este artigo apresentou o Tupã, uma linguagem de domínio específico em
 português para programação de microcontroladores ESP32, e seu compilador,
 que percorre as quatro fases clássicas de compilação e gera C++ compatível
 com o ecossistema Arduino. Os resultados indicam que a
-linguagem reduz significativamente a quantidade de código que o usuário
-precisa escrever e elimina a configuração manual do hardware, enquanto a
+linguagem reduz a quantidade de código que o usuário precisa escrever e
+elimina a configuração manual do hardware: cada linha de Tupã gera de 4,9 a 8,3
+linhas de C++ e, contra o C++ manual, o teste de hardware tem 2,2 vezes menos
+linhas, 4,2 vezes menos \textit{tokens}, 3,7 vezes menos caracteres e nenhuma
+linha de configuração, enquanto a
 análise semântica orientada a módulos detecta erros antes da gravação. O
 protótipo com ESP32-WROVER, RC522, sensor infravermelho de obstáculo, botão e
 LEDs foi validado em bancada com um firmware escrito à mão, e os programas

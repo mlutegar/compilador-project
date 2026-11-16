@@ -206,3 +206,20 @@ Diário de decisões e mudanças.
 O firmware manual (`teste_hardware.ino`) também foi regravado no mesmo dia: botão e sensor IR responderam (`IR: obstaculo detectado` / `IR: livre`).
 
 Nesse dia o leitor não detectou cartões, nem com o firmware manual: indício de falha de contato ou antena no módulo RC522. A leitura de cartões e UIDs foi validada no teste de bancada de 26/10/2026, com o mesmo hardware.
+
+---
+
+## P18 · Métricas do Tupã no artigo e na apresentação (16/11/2026) · concluído
+
+**Resultado**
+- `tools/metricas.py` (`python -m tools.metricas`) gera `docs/metricas.md` e `docs/metricas.json`: linhas, tokens (lexer do Tupã; regex para C++), caracteres, linhas de configuração de hardware, checklist de 7 conceitos e tempos, para `controle_nfc` e `teste_hardware` (Tupã, gerado e, no segundo, manual).
+- Números: cada linha de Tupã gera 8,3 linhas de C++ (`controle_nfc`, 88% escrito pelo compilador) e 4,9 no `teste_hardware`. Contra o manual: 2,2x menos linhas, 4,2x menos tokens, 3,7x menos caracteres (73%), 0 linhas de configuração contra 15, 0 conceitos de 7 contra 5. `tupa build` ~0,12 s; `arduino-cli compile` ~26 a 29 s (3 execuções).
+- Artigo: resumo, subseção "Métricas" (método, tabela completa, gráfico pgfplots, tempo), discussão e conclusão retomam os números; 10 páginas, sem erros.
+- Apresentação: 15 slides. Slide 11 "8x" + "88%", slide 12 "Contra o C++ manual", selo "8x" na capa, notas e `roteiro.md` atualizados, pergunta 9 "O 8x não é injusto?". `apresentacao.pdf` regerado, sem estouro. `build.py` confere `docs/metricas.json` com o repositório.
+- README (bloco de métricas) e aba Métricas do site ("cada linha de Tupã gera N linhas de C++", "N% escrito pelo compilador").
+
+**Avisos**
+- Regra de honestidade: o esforço do usuário é sempre comparado com o C++ manual; a razão Tupã para gerado é trabalho do compilador. O manual não tem debounce nem timeout, por isso o gerado (112 linhas) é maior que ele (51).
+- Só o `teste_hardware` tem manual de comparação; "2,2x" vem dele, e "8,3x" do `controle_nfc`.
+- Tempo de `tupa build` inclui a partida do Python; o tempo do arduino-cli varia com cache.
+- Tempos da fala: Guilherme passou a falar 2:55 (dois slides de métricas); soma continua 10:00.

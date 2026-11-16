@@ -86,3 +86,4 @@ footer a { color: inherit; text-decoration: underline; }
 .tabela-erros th, .tabela-erros td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #2a2f3a; }
 .tabela-erros code { font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
 .tabela-erros tr.atual { background: #1d1214; }
+.frase { color: var(--texto, #e6edf3); font-size: 18px; margin: 14px 0 6px; } .frase b { color: var(--laranja); }
